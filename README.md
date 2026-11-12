@@ -36,8 +36,7 @@
   often empty, so seasons other than the current one are estimated from the current season's
   average episode runtime. The watchlist sticks to episode counts.
 - **Settings**: system / light / dark theme, a switch for season notifications (with a pointer to
-  system settings when Android blocks them, the next scheduled notification, and when the
-  background check last ran), and the app version (`Finale 1.2.0`; preview builds add their build number,
+  system settings when Android blocks them), and the app version (`Finale 1.2.0`; preview builds add their build number,
   `Finale 1.2.0 · preview 23`).
 - **Backup** (Settings), same as Punch's: export everything (followed shows, their last known
   details, seen seasons, and which alerts were already sent) to a JSON file and share it wherever

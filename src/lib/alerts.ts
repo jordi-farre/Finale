@@ -1,7 +1,7 @@
 import { addDays, format, parseISO, setHours, startOfDay } from 'date-fns';
 
 import { dropsAtOnce, formatRuntime, toIsoDate } from '@/lib/shows';
-import type { FollowedShow, PlannedAlert, ShowSnapshot } from '@/lib/types';
+import type { PlannedAlert, ShowSnapshot } from '@/lib/types';
 
 const DELIVERY_HOUR = 10;
 
@@ -140,17 +140,4 @@ export function plannedAlerts(snapshot: ShowSnapshot, notified: string[], now: D
 
 export function deliveredKeys(planned: PlannedAlert[] | undefined, now: Date = new Date()): string[] {
   return (planned ?? []).filter((alert) => Date.parse(alert.fireAt) <= now.getTime()).flatMap((alert) => alert.keys);
-}
-
-export function nextPlannedAlert(shows: Pick<FollowedShow, 'planned'>[], now: Date = new Date()): PlannedAlert | null {
-  const upcoming = shows
-    .flatMap((show) => show.planned ?? [])
-    .filter((alert) => Date.parse(alert.fireAt) > now.getTime())
-    .sort((a, b) => Date.parse(a.fireAt) - Date.parse(b.fireAt));
-  return upcoming[0] ?? null;
-}
-
-export function nextAlertText(alert: PlannedAlert | null): string {
-  if (!alert) return 'No notifications scheduled yet.';
-  return `Next: ${alert.title}, ${format(new Date(alert.fireAt), "EEE, MMM d 'at' HH:mm")}.`;
 }

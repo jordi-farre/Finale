@@ -1,13 +1,4 @@
-import {
-  alertKeys,
-  deliveredKeys,
-  deliveryTime,
-  mergeNotified,
-  nextAlertText,
-  nextPlannedAlert,
-  pendingAlerts,
-  plannedAlerts,
-} from '@/lib/alerts';
+import { alertKeys, deliveredKeys, deliveryTime, mergeNotified, pendingAlerts, plannedAlerts } from '@/lib/alerts';
 import { snapshot } from '@/test-utils/fixtures';
 
 const NOW = new Date(2026, 8, 30, 12);
@@ -176,21 +167,5 @@ describe('deliveredKeys', () => {
     expect(deliveredKeys(planned, new Date(2026, 9, 11, 9))).toEqual([]);
     expect(deliveredKeys(planned, new Date(2026, 9, 11, 10))).toEqual(['premiere:3']);
     expect(deliveredKeys(undefined, NOW)).toEqual([]);
-  });
-});
-
-describe('nextPlannedAlert', () => {
-  it('finds the soonest notification still to come', () => {
-    const later = { keys: ['complete:3'], showId: 1, title: 'Later', body: '', fireAt: new Date(2026, 10, 26, 10).toISOString() };
-    const sooner = { keys: ['premiere:2'], showId: 2, title: 'Sooner', body: '', fireAt: new Date(2026, 9, 11, 10).toISOString() };
-    const past = { keys: ['premiere:1'], showId: 3, title: 'Past', body: '', fireAt: new Date(2026, 8, 1, 10).toISOString() };
-    expect(nextPlannedAlert([{ planned: [later] }, { planned: [past, sooner] }, {}], NOW)?.title).toBe('Sooner');
-    expect(nextPlannedAlert([{ planned: [past] }], NOW)).toBeNull();
-  });
-
-  it('describes it for Settings', () => {
-    const alert = { keys: ['premiere:3'], showId: 1, title: 'Severance: Season 3 has started', body: '', fireAt: new Date(2026, 9, 11, 10).toISOString() };
-    expect(nextAlertText(alert)).toBe('Next: Severance: Season 3 has started, Sun, Oct 11 at 10:00.');
-    expect(nextAlertText(null)).toBe('No notifications scheduled yet.');
   });
 });
