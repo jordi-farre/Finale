@@ -1,25 +1,18 @@
 name: Worker
 
+# Finale is now a PWA that talks to TMDB by itself, so the finale-tmdb proxy is retired.
+# Nothing deploys it any more: this only deletes it, by hand.
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'worker/**'
-      - '.github/workflows/worker.yml'
-  pull_request:
-    paths:
-      - 'worker/**'
-      - '.github/workflows/worker.yml'
   workflow_dispatch:
 
-defaults:
-  run:
-    working-directory: worker
-
 jobs:
-  test:
-    name: Test
+  delete:
+    name: Delete finale-tmdb
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -34,38 +27,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
-
-      - name: Test
-        run: npm test
-
-  deploy:
-    name: Deploy
-    needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Setup Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: npm
-          cache-dependency-path: worker/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Deploy to Cloudflare
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          workingDirectory: worker
-          secrets: |
-            TMDB_TOKEN
+      - name: Delete the Worker
+        run: npx wrangler delete --name finale-tmdb --force
         env:
-          TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
